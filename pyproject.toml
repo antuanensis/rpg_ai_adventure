@@ -1,0 +1,17 @@
+[project]
+name = "labyrinth-engine"
+version = "0.1.0"
+description = "Deterministic backend prototype for Labyrinth Engine."
+requires-python = ">=3.11"
+dependencies = [
+  "pydantic>=2,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8,<9",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

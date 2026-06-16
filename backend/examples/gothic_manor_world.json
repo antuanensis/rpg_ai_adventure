@@ -1,0 +1,811 @@
+{
+  "allow_dead_npc_dialogue": false,
+  "endings": [
+    {
+      "description": "You set the mourning locket on the black altar. The house exhales through every cracked pipe and settles into ordinary silence. Dawn finds the front door open.",
+      "ending_id": "ending_seal_manor",
+      "name": "The Manor Sealed",
+      "quest_id": "quest_escape_manor",
+      "required_events": [
+        "ITEM_ACQUIRED:item_mourning_locket",
+        "PUZZLE_SOLVED:puzzle_portrait_name",
+        "PUZZLE_SOLVED:puzzle_chapel_bell",
+        "PLAYER_MOVED:room_crypt"
+      ],
+      "room_id": "room_crypt"
+    }
+  ],
+  "entities": [
+    {
+      "contains": [],
+      "description": "The mirror is filmed with age. Someone scratched a single sentence into the silvering: 'The house remembers Eleanor.'",
+      "entity_id": "entity_cracked_mirror",
+      "entity_type": "clue",
+      "interactions": [
+        "inspect"
+      ],
+      "location_id": "room_foyer",
+      "name": "Cracked Mirror",
+      "portable": false,
+      "state": {},
+      "tags": [
+        "mirror",
+        "clue"
+      ],
+      "visible": true
+    },
+    {
+      "contains": [],
+      "description": "A swollen oak door with a narrow iron lock. The gallery waits beyond it.",
+      "entity_id": "entity_gallery_door",
+      "entity_type": "door",
+      "interactions": [
+        "inspect",
+        "use_item_on"
+      ],
+      "location_id": "room_foyer",
+      "name": "Gallery Door",
+      "portable": false,
+      "state": {
+        "locked": true
+      },
+      "tags": [
+        "door",
+        "lock"
+      ],
+      "visible": true
+    },
+    {
+      "contains": [
+        "item_tarnished_key"
+      ],
+      "description": "A rolltop desk with pigeonholes full of damp invoices and funeral notices.",
+      "entity_id": "entity_rolltop_desk",
+      "entity_type": "container",
+      "interactions": [
+        "inspect",
+        "open"
+      ],
+      "location_id": "room_library",
+      "name": "Rolltop Desk",
+      "portable": false,
+      "state": {
+        "locked": false
+      },
+      "tags": [
+        "container",
+        "wood"
+      ],
+      "visible": true
+    },
+    {
+      "contains": [],
+      "description": "The steward's note lists three names crossed out twice. Only Eleanor Vey is circled in red ink.",
+      "entity_id": "entity_steward_note",
+      "entity_type": "clue",
+      "interactions": [
+        "inspect"
+      ],
+      "location_id": "room_library",
+      "name": "Steward's Note",
+      "portable": false,
+      "state": {},
+      "tags": [
+        "paper",
+        "clue"
+      ],
+      "visible": true
+    },
+    {
+      "contains": [],
+      "description": "A dry fountain shaped like a grieving angel. A heavy bell clapper rests in the basin.",
+      "entity_id": "entity_broken_fountain",
+      "entity_type": "fixture",
+      "interactions": [
+        "inspect"
+      ],
+      "location_id": "room_conservatory",
+      "name": "Broken Fountain",
+      "portable": false,
+      "state": {},
+      "tags": [
+        "stone",
+        "waterless"
+      ],
+      "visible": true
+    },
+    {
+      "contains": [],
+      "description": "The portrait frame has six brass nameplates and one blank recess shaped like a locket.",
+      "entity_id": "entity_family_portrait",
+      "entity_type": "puzzle_target",
+      "interactions": [
+        "inspect",
+        "solve_puzzle"
+      ],
+      "location_id": "room_gallery",
+      "name": "Family Portrait",
+      "portable": false,
+      "state": {},
+      "tags": [
+        "portrait",
+        "puzzle"
+      ],
+      "visible": true
+    },
+    {
+      "contains": [],
+      "description": "The chapel bell hangs intact but mute. Its mouth is empty where the clapper should swing.",
+      "entity_id": "entity_chapel_bell",
+      "entity_type": "puzzle_target",
+      "interactions": [
+        "inspect",
+        "use_item_on",
+        "solve_puzzle"
+      ],
+      "location_id": "room_chapel",
+      "name": "Chapel Bell",
+      "portable": false,
+      "state": {},
+      "tags": [
+        "bell",
+        "puzzle"
+      ],
+      "visible": true
+    },
+    {
+      "contains": [],
+      "description": "An iron gate bars the crypt stairs. Its hinges are wrapped in old prayer thread.",
+      "entity_id": "entity_crypt_gate",
+      "entity_type": "door",
+      "interactions": [
+        "inspect"
+      ],
+      "location_id": "room_chapel",
+      "name": "Crypt Gate",
+      "portable": false,
+      "state": {
+        "locked": true
+      },
+      "tags": [
+        "door",
+        "iron"
+      ],
+      "visible": true
+    },
+    {
+      "contains": [],
+      "description": "A black altar waits beneath the manor, polished by generations of desperate hands.",
+      "entity_id": "entity_black_altar",
+      "entity_type": "ending_target",
+      "interactions": [
+        "inspect",
+        "use_item_on"
+      ],
+      "location_id": "room_crypt",
+      "name": "Black Altar",
+      "portable": false,
+      "state": {},
+      "tags": [
+        "altar",
+        "ending"
+      ],
+      "visible": true
+    }
+  ],
+  "extensions": {
+    "prototype": "deterministic_cli_mvp"
+  },
+  "forbidden_content": [
+    "No science-fiction technology.",
+    "No direct franchise references.",
+    "No AI-generated mechanics during play."
+  ],
+  "genre": "gothic_survival_horror",
+  "interaction_rules": [
+    {
+      "conditions": [
+        {
+          "condition_type": "inventory_contains",
+          "item_id": "item_tarnished_key"
+        },
+        {
+          "condition_type": "current_room_is",
+          "room_id": "room_foyer"
+        },
+        {
+          "condition_type": "entity_state_equals",
+          "entity_id": "entity_gallery_door",
+          "key": "locked",
+          "value": true
+        }
+      ],
+      "effects": [
+        {
+          "event_type": "ITEM_USED",
+          "narration": "The tarnished key turns once.",
+          "target_id": "item_tarnished_key"
+        },
+        {
+          "event_type": "DOOR_UNLOCKED",
+          "narration": "The gallery door unlocks.",
+          "target_id": "exit_foyer_gallery"
+        },
+        {
+          "event_type": "ENTITY_STATE_CHANGED",
+          "payload": {
+            "key": "locked",
+            "value": false
+          },
+          "target_id": "entity_gallery_door"
+        }
+      ],
+      "narration": "The key grudgingly turns and the gallery door loosens in its frame.",
+      "rule_id": "rule_unlock_gallery_door",
+      "trigger": {
+        "action_type": "use_item_on",
+        "item_id": "item_tarnished_key",
+        "target_id": "entity_gallery_door"
+      }
+    },
+    {
+      "conditions": [
+        {
+          "condition_type": "inventory_contains",
+          "item_id": "item_bell_clapper"
+        },
+        {
+          "condition_type": "current_room_is",
+          "room_id": "room_chapel"
+        },
+        {
+          "condition_type": "puzzle_unsolved",
+          "puzzle_id": "puzzle_chapel_bell"
+        }
+      ],
+      "effects": [
+        {
+          "event_type": "ITEM_USED",
+          "narration": "You hang the iron clapper inside the bell.",
+          "target_id": "item_bell_clapper"
+        },
+        {
+          "event_type": "PUZZLE_SOLVED",
+          "narration": "The chapel bell rings once without being struck.",
+          "target_id": "puzzle_chapel_bell"
+        },
+        {
+          "event_type": "DOOR_UNLOCKED",
+          "narration": "The crypt gate unwinds its prayer thread.",
+          "target_id": "exit_chapel_crypt"
+        },
+        {
+          "event_type": "ENTITY_STATE_CHANGED",
+          "payload": {
+            "key": "locked",
+            "value": false
+          },
+          "target_id": "entity_crypt_gate"
+        },
+        {
+          "event_type": "QUEST_ADVANCED",
+          "payload": {
+            "status": "bell_restored"
+          },
+          "target_id": "quest_escape_manor"
+        }
+      ],
+      "narration": "The clapper fits. The bell's single note shakes dust from the rafters and the crypt gate gives way.",
+      "rule_id": "rule_restore_chapel_bell",
+      "trigger": {
+        "action_type": "use_item_on",
+        "item_id": "item_bell_clapper",
+        "target_id": "entity_chapel_bell"
+      }
+    },
+    {
+      "conditions": [
+        {
+          "condition_type": "inventory_contains",
+          "item_id": "item_mourning_locket"
+        },
+        {
+          "condition_type": "current_room_is",
+          "room_id": "room_crypt"
+        },
+        {
+          "condition_type": "puzzle_solved",
+          "puzzle_id": "puzzle_portrait_name"
+        },
+        {
+          "condition_type": "puzzle_solved",
+          "puzzle_id": "puzzle_chapel_bell"
+        },
+        {
+          "condition_type": "event_exists",
+          "event_type": "PLAYER_MOVED",
+          "target_id": "room_crypt"
+        }
+      ],
+      "effects": [
+        {
+          "event_type": "ITEM_USED",
+          "narration": "The locket opens over the altar.",
+          "target_id": "item_mourning_locket"
+        },
+        {
+          "event_type": "ENDING_TRIGGERED",
+          "narration": "The manor is sealed.",
+          "payload": {
+            "quest_id": "quest_escape_manor"
+          },
+          "target_id": "ending_seal_manor"
+        },
+        {
+          "event_type": "QUEST_ADVANCED",
+          "narration": "The manor's binding is complete.",
+          "payload": {
+            "ending_id": "ending_seal_manor",
+            "status": "completed"
+          },
+          "target_id": "quest_escape_manor"
+        }
+      ],
+      "narration": "You place the mourning locket on the altar. The manor's long-held breath finally leaves it.",
+      "rule_id": "rule_seal_manor_at_altar",
+      "trigger": {
+        "action_type": "use_item_on",
+        "item_id": "item_mourning_locket",
+        "target_id": "entity_black_altar"
+      }
+    }
+  ],
+  "items": [
+    {
+      "description": "A stub of wax that smells faintly of cloves.",
+      "durability": 1,
+      "item_id": "item_candle_stub",
+      "item_type": "tool",
+      "location_id": "room_foyer",
+      "lore": "The manor's servants used these during power cuts.",
+      "name": "Candle Stub",
+      "portable": true,
+      "quest_relevance": "optional",
+      "stackable": false,
+      "tags": [
+        "wax",
+        "light"
+      ],
+      "usable_on": [],
+      "visible": true
+    },
+    {
+      "description": "A small brass key darkened by years in a damp drawer.",
+      "durability": 10,
+      "item_id": "item_tarnished_key",
+      "item_type": "key",
+      "location_id": "entity_rolltop_desk",
+      "lore": "It opens the north gallery door.",
+      "name": "Tarnished Key",
+      "portable": true,
+      "quest_relevance": "main",
+      "stackable": false,
+      "tags": [
+        "key",
+        "brass",
+        "quest_item"
+      ],
+      "usable_on": [
+        "entity_gallery_door"
+      ],
+      "visible": true
+    },
+    {
+      "description": "A heavy iron clapper, cold enough to sting your palm.",
+      "durability": 20,
+      "item_id": "item_bell_clapper",
+      "item_type": "component",
+      "location_id": "room_conservatory",
+      "lore": "The missing voice of the chapel bell.",
+      "name": "Bell Clapper",
+      "portable": true,
+      "quest_relevance": "main",
+      "stackable": false,
+      "tags": [
+        "iron",
+        "bell",
+        "quest_item"
+      ],
+      "usable_on": [
+        "entity_chapel_bell"
+      ],
+      "visible": true
+    },
+    {
+      "description": "Black wooden beads threaded on horsehair.",
+      "durability": 6,
+      "item_id": "item_prayer_beads",
+      "item_type": "keepsake",
+      "location_id": "room_chapel",
+      "lore": "Elias says the beads belonged to the last priest who tried to leave.",
+      "name": "Prayer Beads",
+      "portable": true,
+      "quest_relevance": "optional",
+      "stackable": false,
+      "tags": [
+        "wood",
+        "religious"
+      ],
+      "usable_on": [],
+      "visible": true
+    },
+    {
+      "description": "A silver locket containing a lock of black hair and the name Eleanor.",
+      "durability": 8,
+      "item_id": "item_mourning_locket",
+      "item_type": "quest_relic",
+      "location_id": null,
+      "lore": "The binding token the manor has been waiting to reclaim.",
+      "name": "Mourning Locket",
+      "portable": true,
+      "quest_relevance": "main",
+      "stackable": false,
+      "tags": [
+        "silver",
+        "locket",
+        "quest_item"
+      ],
+      "usable_on": [
+        "entity_black_altar"
+      ],
+      "visible": true
+    }
+  ],
+  "npcs": [
+    {
+      "alive": true,
+      "background": "Mara Vele is the former housekeeper, too frightened to leave the library stacks.",
+      "dialogue": [
+        "The portraits only answer to the name the family tried to erase. The note on the desk knows it.",
+        "Do not let Elias pretend the bell failed by accident."
+      ],
+      "dialogue_style": "quiet, practical, frightened",
+      "hostile": false,
+      "knowledge": [
+        "knows_portrait_name",
+        "knows_steward_note"
+      ],
+      "location_id": "room_library",
+      "motivation": "Wants the player to end the manor's binding without trusting Elias completely.",
+      "name": "Mara Vele",
+      "npc_id": "npc_mara_vele",
+      "quest_relevance": "main",
+      "role": "frightened_housekeeper",
+      "secrets": [
+        "saw_elias_hide_the_clapper"
+      ]
+    },
+    {
+      "alive": true,
+      "background": "Elias Crow was once the chapel caretaker and still dresses as if the funeral never ended.",
+      "dialogue": [
+        "Restore the bell and the crypt will remember its hinge.",
+        "The altar below will accept only what belonged to Eleanor."
+      ],
+      "dialogue_style": "formal, evasive, mournful",
+      "hostile": false,
+      "knowledge": [
+        "knows_chapel_bell",
+        "knows_black_altar"
+      ],
+      "location_id": "room_chapel",
+      "motivation": "Wants the manor sealed, but hides his role in breaking the first ritual.",
+      "name": "Elias Crow",
+      "npc_id": "npc_elias_crow",
+      "quest_relevance": "main",
+      "role": "unreliable_caretaker",
+      "secrets": [
+        "removed_the_bell_clapper"
+      ]
+    }
+  ],
+  "puzzles": [
+    {
+      "description": "The family portrait has a blank brass nameplate. The correct forgotten name releases what is hidden in the frame.",
+      "effects": [
+        {
+          "event_type": "ITEM_ACQUIRED",
+          "narration": "A hidden recess opens and yields the mourning locket.",
+          "payload": {
+            "source_id": "entity_family_portrait"
+          },
+          "target_id": "item_mourning_locket"
+        },
+        {
+          "event_type": "QUEST_ADVANCED",
+          "payload": {
+            "status": "locket_recovered"
+          },
+          "target_id": "quest_escape_manor"
+        }
+      ],
+      "hints": [
+        "The steward's note marks one name in red.",
+        "Mara says the erased name is the key to the portrait."
+      ],
+      "location_id": "room_gallery",
+      "name": "The Erased Name",
+      "puzzle_id": "puzzle_portrait_name",
+      "puzzle_type": "symbolic_password",
+      "required_clues": [
+        "entity_steward_note"
+      ],
+      "required_items": [],
+      "solution_answer": "eleanor",
+      "solution_item_id": null,
+      "target_id": "entity_family_portrait"
+    },
+    {
+      "description": "The chapel bell cannot wake the crypt gate until its missing clapper is restored.",
+      "effects": [
+        {
+          "event_type": "DOOR_UNLOCKED",
+          "narration": "The crypt gate unwinds its prayer thread.",
+          "target_id": "exit_chapel_crypt"
+        },
+        {
+          "event_type": "ENTITY_STATE_CHANGED",
+          "payload": {
+            "key": "locked",
+            "value": false
+          },
+          "target_id": "entity_crypt_gate"
+        },
+        {
+          "event_type": "QUEST_ADVANCED",
+          "payload": {
+            "status": "bell_restored"
+          },
+          "target_id": "quest_escape_manor"
+        }
+      ],
+      "hints": [
+        "The fountain basin holds something heavy and iron.",
+        "The bell is intact but has no voice."
+      ],
+      "location_id": "room_chapel",
+      "name": "The Voiceless Bell",
+      "puzzle_id": "puzzle_chapel_bell",
+      "puzzle_type": "missing_component",
+      "required_clues": [],
+      "required_items": [
+        "item_bell_clapper"
+      ],
+      "solution_answer": null,
+      "solution_item_id": "item_bell_clapper",
+      "target_id": "entity_chapel_bell"
+    }
+  ],
+  "quests": [
+    {
+      "description": "Recover Eleanor's locket, restore the chapel bell, descend to the crypt, and seal the manor at the black altar.",
+      "ending_trigger": {
+        "action_type": "finish",
+        "item_id": "item_mourning_locket",
+        "room_id": "room_crypt",
+        "target_id": "entity_black_altar"
+      },
+      "extensions": {},
+      "goal_id": "quest_escape_manor",
+      "required_events": [
+        "ITEM_ACQUIRED:item_mourning_locket",
+        "PUZZLE_SOLVED:puzzle_portrait_name",
+        "PUZZLE_SOLVED:puzzle_chapel_bell",
+        "PLAYER_MOVED:room_crypt"
+      ]
+    }
+  ],
+  "rooms": [
+    {
+      "description": "Rainwater tracks down the inside of the front door. The manor breathes through vents hidden in the walls.",
+      "entities": [
+        "entity_cracked_mirror",
+        "entity_gallery_door"
+      ],
+      "exits": [
+        {
+          "description": "A swollen door leads north into the portrait gallery.",
+          "direction": "north",
+          "exit_id": "exit_foyer_gallery",
+          "locked": true,
+          "required_item_id": "item_tarnished_key",
+          "required_puzzle_id": null,
+          "target_room_id": "room_gallery"
+        },
+        {
+          "description": "A narrow arch leads east into the library.",
+          "direction": "east",
+          "exit_id": "exit_foyer_library",
+          "locked": false,
+          "required_item_id": null,
+          "required_puzzle_id": null,
+          "target_room_id": "room_library"
+        },
+        {
+          "description": "A glass-paned door leads west to the conservatory.",
+          "direction": "west",
+          "exit_id": "exit_foyer_conservatory",
+          "locked": false,
+          "required_item_id": null,
+          "required_puzzle_id": null,
+          "target_room_id": "room_conservatory"
+        }
+      ],
+      "hidden": false,
+      "items": [
+        "item_candle_stub"
+      ],
+      "name": "Foyer of Wet Ash",
+      "npcs": [],
+      "room_id": "room_foyer",
+      "room_type": "interior"
+    },
+    {
+      "description": "Shelves sag with ledgers, hymnals, and taxidermied moths. A desk faces the cold fireplace.",
+      "entities": [
+        "entity_rolltop_desk",
+        "entity_steward_note"
+      ],
+      "exits": [
+        {
+          "description": "The foyer waits west.",
+          "direction": "west",
+          "exit_id": "exit_library_foyer",
+          "locked": false,
+          "required_item_id": null,
+          "required_puzzle_id": null,
+          "target_room_id": "room_foyer"
+        }
+      ],
+      "hidden": false,
+      "items": [],
+      "name": "Library of Damp Ledgers",
+      "npcs": [
+        "npc_mara_vele"
+      ],
+      "room_id": "room_library",
+      "room_type": "interior"
+    },
+    {
+      "description": "Dead vines lace the glass roof. The dry fountain catches moonlight like a bowl of milk.",
+      "entities": [
+        "entity_broken_fountain"
+      ],
+      "exits": [
+        {
+          "description": "The foyer lies east.",
+          "direction": "east",
+          "exit_id": "exit_conservatory_foyer",
+          "locked": false,
+          "required_item_id": null,
+          "required_puzzle_id": null,
+          "target_room_id": "room_foyer"
+        }
+      ],
+      "hidden": false,
+      "items": [
+        "item_bell_clapper"
+      ],
+      "name": "Conservatory of Dead Vines",
+      "npcs": [],
+      "room_id": "room_conservatory",
+      "room_type": "interior"
+    },
+    {
+      "description": "Family portraits crowd the walls, but every painted eye has been scratched away.",
+      "entities": [
+        "entity_family_portrait"
+      ],
+      "exits": [
+        {
+          "description": "The foyer is south.",
+          "direction": "south",
+          "exit_id": "exit_gallery_foyer",
+          "locked": false,
+          "required_item_id": null,
+          "required_puzzle_id": null,
+          "target_room_id": "room_foyer"
+        },
+        {
+          "description": "A chapel arch opens east.",
+          "direction": "east",
+          "exit_id": "exit_gallery_chapel",
+          "locked": false,
+          "required_item_id": null,
+          "required_puzzle_id": null,
+          "target_room_id": "room_chapel"
+        }
+      ],
+      "hidden": false,
+      "items": [],
+      "name": "Portrait Gallery",
+      "npcs": [],
+      "room_id": "room_gallery",
+      "room_type": "interior"
+    },
+    {
+      "description": "A small chapel leans against the manor's ribs. Its bell rope hangs motionless beside the crypt gate.",
+      "entities": [
+        "entity_chapel_bell",
+        "entity_crypt_gate"
+      ],
+      "exits": [
+        {
+          "description": "The portrait gallery lies west.",
+          "direction": "west",
+          "exit_id": "exit_chapel_gallery",
+          "locked": false,
+          "required_item_id": null,
+          "required_puzzle_id": null,
+          "target_room_id": "room_gallery"
+        },
+        {
+          "description": "Stone stairs descend to the crypt.",
+          "direction": "down",
+          "exit_id": "exit_chapel_crypt",
+          "locked": true,
+          "required_item_id": null,
+          "required_puzzle_id": "puzzle_chapel_bell",
+          "target_room_id": "room_crypt"
+        }
+      ],
+      "hidden": false,
+      "items": [
+        "item_prayer_beads"
+      ],
+      "name": "Chapel of the Muted Bell",
+      "npcs": [
+        "npc_elias_crow"
+      ],
+      "room_id": "room_chapel",
+      "room_type": "interior"
+    },
+    {
+      "description": "Beneath the house, a crypt of black brick surrounds an altar that seems older than the manor itself.",
+      "entities": [
+        "entity_black_altar"
+      ],
+      "exits": [
+        {
+          "description": "The chapel stairs climb up.",
+          "direction": "up",
+          "exit_id": "exit_crypt_chapel",
+          "locked": false,
+          "required_item_id": null,
+          "required_puzzle_id": null,
+          "target_room_id": "room_chapel"
+        }
+      ],
+      "hidden": false,
+      "items": [],
+      "name": "Crypt of Black Brick",
+      "npcs": [],
+      "room_id": "room_crypt",
+      "room_type": "interior"
+    }
+  ],
+  "rules": [
+    "The AI may propose content only before validation.",
+    "Only committed events alter permanent state.",
+    "The dead cannot lie, but this prototype has no speaking dead."
+  ],
+  "starting_room_id": "room_foyer",
+  "title": "The Manor Beneath the Rain",
+  "tone": [
+    "gothic",
+    "melancholic",
+    "occult",
+    "decayed"
+  ],
+  "world_id": "world_gothic_manor"
+}

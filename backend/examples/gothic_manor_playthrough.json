@@ -1,0 +1,68 @@
+[
+  {
+    "action_type": "move",
+    "direction": "east"
+  },
+  {
+    "action_type": "open",
+    "target_id": "entity_rolltop_desk"
+  },
+  {
+    "action_type": "take",
+    "target_id": "item_tarnished_key"
+  },
+  {
+    "action_type": "inspect",
+    "target_id": "entity_steward_note"
+  },
+  {
+    "action_type": "move",
+    "direction": "west"
+  },
+  {
+    "action_type": "move",
+    "direction": "west"
+  },
+  {
+    "action_type": "take",
+    "target_id": "item_bell_clapper"
+  },
+  {
+    "action_type": "move",
+    "direction": "east"
+  },
+  {
+    "action_type": "use_item_on",
+    "item_id": "item_tarnished_key",
+    "target_id": "entity_gallery_door"
+  },
+  {
+    "action_type": "move",
+    "direction": "north"
+  },
+  {
+    "action_type": "solve_puzzle",
+    "answer": "Eleanor",
+    "puzzle_id": "puzzle_portrait_name"
+  },
+  {
+    "action_type": "move",
+    "direction": "east"
+  },
+  {
+    "action_type": "talk",
+    "target_id": "npc_elias_crow"
+  },
+  {
+    "action_type": "use_item_on",
+    "item_id": "item_bell_clapper",
+    "target_id": "entity_chapel_bell"
+  },
+  {
+    "action_type": "move",
+    "direction": "down"
+  },
+  {
+    "action_type": "finish"
+  }
+]
