@@ -49,3 +49,27 @@
   resulting proposal duplicated `ending_escape` and was rejected at
   `WorldContract` parsing, confirming that deterministic assembly is safer than
   further prompt-specific retries.
+
+## 2026-06-18
+
+- Added dependency-free deterministic staged assembly via
+  `backend/generation/staged_assembly.py` and `tools/assemble_staged_world.py`.
+- The assembler combines accepted `world_brief`, `map`, `cast_and_objects`,
+  `puzzles_and_quests`, and `rules_and_endings` JSON into one raw
+  `WorldContract` proposal for validation through the existing generation
+  pipeline.
+- Added validator regression fixtures under `backend/examples/invalid_worlds/`
+  for missing exit targets, impossible locks, and unsatisfied ending
+  dependencies.
+- Added `backend/generation/repair_prompts.py` and
+  `tools/plan_world_repair.py` to create focused repair prompts from rejected
+  parsed generation attempts without accepting or mutating proposal data.
+- Added `tools/review_world_patch.py` to accept or reject
+  `WorldPatchProposal` JSON records against an accepted world and optional
+  event history without creating gameplay saves or events.
+- Implemented initial visual proposal artifact contracts and validation from
+  `docs/specs/visual_proposal_contract.md`, including storage helpers that do
+  not create gameplay saves or events.
+- Added optional SQLite-backed provenance storage for prompt context plans,
+  model outputs, proposal statuses, accepted narrative records, and links to
+  existing committed events.

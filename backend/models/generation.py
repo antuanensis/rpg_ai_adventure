@@ -29,6 +29,7 @@ PatchOperationType = Literal[
     "add_optional_objective",
 ]
 TargetKind = Literal["world", "room", "exit", "entity", "item", "npc", "puzzle", "quest", "ending"]
+VisualTargetKind = Literal["room", "exit", "entity", "item", "npc", "puzzle"]
 NarrativePurpose = Literal["room_description", "action_narration", "system_narration"]
 
 WORLD_GENERATION_STAGE_ORDER: tuple[WorldGenerationStage, ...] = (
@@ -223,4 +224,49 @@ class DialogueTurnProposal(StrictModel):
     def state_changes_require_patches(self) -> "DialogueTurnProposal":
         if self.state_change_summary and not self.proposed_patches:
             raise ValueError("dialogue state changes require at least one structured WorldPatchProposal")
+        return self
+
+
+class VisualGenerationRequest(StrictModel):
+    request_id: StableId = Field(pattern=ID_PATTERN)
+    world_id: StableId = Field(pattern=ID_PATTERN)
+    seed: int
+    style: str = Field(min_length=1)
+    tone: list[str] = Field(default_factory=list)
+    constraints: dict[str, Any] = Field(default_factory=dict)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+
+class VisualHotspotReference(StrictModel):
+    hotspot_id: StableId = Field(pattern=ID_PATTERN)
+    target_id: StableId = Field(pattern=ID_PATTERN)
+    target_kind: VisualTargetKind
+    label: str = Field(min_length=1)
+    bounds: dict[str, Any] = Field(default_factory=dict)
+
+
+class VisualTargetProposal(StrictModel):
+    target_id: StableId = Field(pattern=ID_PATTERN)
+    target_kind: VisualTargetKind
+    prompt: str = Field(min_length=1)
+    negative_prompt: str = ""
+    hotspots: list[VisualHotspotReference] = Field(default_factory=list)
+    model_name: str | None = None
+    raw_output: str = ""
+    asset_path: str | None = None
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+class VisualProposalArtifact(StrictModel):
+    artifact_id: StableId = Field(pattern=ID_PATTERN)
+    request: VisualGenerationRequest
+    targets: list[VisualTargetProposal] = Field(min_length=1)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+    @model_validator(mode="after")
+    def target_ids_are_unique(self) -> "VisualProposalArtifact":
+        ids = [target.target_id for target in self.targets]
+        duplicates = sorted({target_id for target_id in ids if ids.count(target_id) > 1})
+        if duplicates:
+            raise ValueError(f"duplicate visual target ids: {', '.join(duplicates)}")
         return self

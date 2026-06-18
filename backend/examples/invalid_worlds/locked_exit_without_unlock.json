@@ -1,0 +1,58 @@
+{
+  "allow_dead_npc_dialogue": false,
+  "endings": [],
+  "entities": [],
+  "extensions": {},
+  "forbidden_content": [
+    "unannounced puzzle solutions"
+  ],
+  "genre": "validator_fixture",
+  "interaction_rules": [],
+  "items": [],
+  "npcs": [],
+  "puzzles": [],
+  "quests": [],
+  "rooms": [
+    {
+      "description": "A minimal room with an impossible locked exit.",
+      "entities": [],
+      "exits": [
+        {
+          "description": "A locked door with no rule or puzzle to open it.",
+          "direction": "north",
+          "exit_id": "exit_entry_north",
+          "locked": true,
+          "required_item_id": null,
+          "required_puzzle_id": null,
+          "target_room_id": "room_final"
+        }
+      ],
+      "hidden": false,
+      "items": [],
+      "name": "Entry",
+      "npcs": [],
+      "room_id": "room_entry",
+      "room_type": "interior"
+    },
+    {
+      "description": "The room behind the impossible lock.",
+      "entities": [],
+      "exits": [],
+      "hidden": false,
+      "items": [],
+      "name": "Final Room",
+      "npcs": [],
+      "room_id": "room_final",
+      "room_type": "interior"
+    }
+  ],
+  "rules": [
+    "Fixture for validator regression tests."
+  ],
+  "starting_room_id": "room_entry",
+  "title": "Locked Exit Without Unlock Fixture",
+  "tone": [
+    "minimal"
+  ],
+  "world_id": "world_invalid_locked_exit_without_unlock"
+}

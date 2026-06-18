@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Iterable
 
-from backend.models.generation import DialogueTurnProposal, NarrativeResponse, WorldPatchProposal
+from backend.models.generation import DialogueTurnProposal, NarrativeResponse, VisualProposalArtifact, WorldPatchProposal
 from backend.models.schemas import Event, WorldContract
 
 
@@ -92,6 +92,45 @@ def validate_dialogue_turn_proposal(
         report.errors.append(f"{proposal.dialogue_id} references missing NPC {proposal.npc_id}")
     for patch in proposal.proposed_patches:
         _merge_report(report, validate_world_patch_proposal(world, events, patch))
+    return report
+
+
+def validate_visual_proposal_artifact(
+    world: WorldContract,
+    artifact: VisualProposalArtifact,
+) -> ProposalValidationReport:
+    report = ProposalValidationReport()
+    if artifact.request.world_id != world.world_id:
+        report.errors.append(
+            f"{artifact.artifact_id} targets world {artifact.request.world_id}, expected {world.world_id}"
+        )
+
+    for target in artifact.targets:
+        actual_kind = _target_kind(world, target.target_id)
+        if actual_kind is None:
+            report.errors.append(f"{artifact.artifact_id} visual target references missing id {target.target_id}")
+        elif actual_kind != target.target_kind:
+            report.errors.append(
+                f"{artifact.artifact_id} visual target expected {target.target_id} "
+                f"to be {target.target_kind}, got {actual_kind}"
+            )
+
+        hotspot_ids = [hotspot.hotspot_id for hotspot in target.hotspots]
+        duplicates = sorted({hotspot_id for hotspot_id in hotspot_ids if hotspot_ids.count(hotspot_id) > 1})
+        for duplicate in duplicates:
+            report.errors.append(f"{artifact.artifact_id}.{target.target_id} duplicate hotspot id {duplicate}")
+
+        for hotspot in target.hotspots:
+            actual_hotspot_kind = _target_kind(world, hotspot.target_id)
+            if actual_hotspot_kind is None:
+                report.errors.append(
+                    f"{artifact.artifact_id}.{target.target_id} hotspot references missing id {hotspot.target_id}"
+                )
+            elif actual_hotspot_kind != hotspot.target_kind:
+                report.errors.append(
+                    f"{artifact.artifact_id}.{target.target_id} hotspot expected {hotspot.target_id} "
+                    f"to be {hotspot.target_kind}, got {actual_hotspot_kind}"
+                )
     return report
 
 

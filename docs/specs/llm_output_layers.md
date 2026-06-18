@@ -32,8 +32,10 @@ requirements, puzzles, rules, tone, forbidden content, and story objectives.
 
 Current status: one-shot generation is implemented through the offline
 generation pipeline. Staged prompt packs are implemented as the preferred local
-LLM planning surface; automated staged execution and deterministic piece
-assembly remain future slices.
+LLM planning surface. Deterministic piece assembly is available through
+`tools/assemble_staged_world.py`, and rejected parsed attempts can be converted
+into focused repair prompts with `tools/plan_world_repair.py`; automated staged
+execution remains a future slice.
 
 Use `tools/plan_world_generation.py` to create the staged prompt pack:
 
@@ -63,6 +65,21 @@ Validation requirements:
 - use only allowed proposal event types
 - keep new IDs distinct from existing world IDs
 
+Use `tools/review_world_patch.py` to review a patch proposal against an
+accepted world and optional event-history JSON:
+
+```bash
+.venv/bin/python tools/review_world_patch.py \
+  backend/examples/gothic_manor_world.json \
+  scratch/world_patch_proposal.json \
+  --events-file scratch/prior_events.json \
+  --output scratch/world_patch_review.json
+```
+
+An accepted review means only that the proposal satisfies the current proposal
+contract. It must not be converted into gameplay events or permanent state
+without deterministic runtime rules and provenance.
+
 ### Layer 3: Narrative And Dialogue Output
 
 The model proposes `NarrativeResponse` or `DialogueTurnProposal` records.
@@ -89,7 +106,8 @@ Visual prompt artifacts and hotspot proposals must reference stable IDs from an
 accepted world. Image generation cannot create authoritative gameplay IDs,
 rooms, items, exits, or events.
 
-See `visual_proposal_contract.md`.
+Initial models and validation are implemented as `VisualProposalArtifact` and
+`validate_visual_proposal_artifact`. See `visual_proposal_contract.md`.
 
 ## Provider Strategy
 
@@ -116,11 +134,13 @@ References:
 
 ## Persistence Plan
 
-For now, JSON artifacts remain the proposal store. Before runtime generation
-becomes a gameplay feature, add SQLite-backed provenance for model calls,
-prompts, raw outputs, proposal status, accepted narrative records, and event
-links. Add vector or graph storage only when retrieval and consistency queries
-outgrow SQLite.
+JSON artifacts remain the readable proposal store. SQLite-backed provenance is
+available for model calls, prompts, raw outputs, proposal status, accepted
+narrative records, and event links. It is optional and does not replace JSON
+world files or gameplay saves.
+
+Add vector or graph storage only when retrieval and consistency queries outgrow
+SQLite.
 
 ## Testing Plan
 

@@ -1,0 +1,81 @@
+{
+  "allow_dead_npc_dialogue": false,
+  "endings": [
+    {
+      "description": "This ending requires an event that no rule or puzzle can produce.",
+      "ending_id": "ending_escape",
+      "name": "Escape",
+      "quest_id": "quest_escape",
+      "required_events": [
+        "DOOR_UNLOCKED:exit_entry_north"
+      ],
+      "room_id": "room_final"
+    }
+  ],
+  "entities": [],
+  "extensions": {},
+  "forbidden_content": [
+    "unannounced puzzle solutions"
+  ],
+  "genre": "validator_fixture",
+  "interaction_rules": [],
+  "items": [],
+  "npcs": [],
+  "puzzles": [],
+  "quests": [
+    {
+      "description": "Reach the final room.",
+      "ending_trigger": {
+        "action_type": "finish",
+        "item_id": null,
+        "room_id": "room_final",
+        "target_id": "ending_escape"
+      },
+      "goal_id": "quest_escape",
+      "required_events": []
+    }
+  ],
+  "rooms": [
+    {
+      "description": "A minimal room with an unlocked path.",
+      "entities": [],
+      "exits": [
+        {
+          "description": "The path is open, so no unlock event is produced.",
+          "direction": "north",
+          "exit_id": "exit_entry_north",
+          "locked": false,
+          "required_item_id": null,
+          "required_puzzle_id": null,
+          "target_room_id": "room_final"
+        }
+      ],
+      "hidden": false,
+      "items": [],
+      "name": "Entry",
+      "npcs": [],
+      "room_id": "room_entry",
+      "room_type": "interior"
+    },
+    {
+      "description": "The reachable ending room.",
+      "entities": [],
+      "exits": [],
+      "hidden": false,
+      "items": [],
+      "name": "Final Room",
+      "npcs": [],
+      "room_id": "room_final",
+      "room_type": "interior"
+    }
+  ],
+  "rules": [
+    "Fixture for validator regression tests."
+  ],
+  "starting_room_id": "room_entry",
+  "title": "Unsatisfied Ending Dependency Fixture",
+  "tone": [
+    "minimal"
+  ],
+  "world_id": "world_invalid_unsatisfied_ending_dependency"
+}

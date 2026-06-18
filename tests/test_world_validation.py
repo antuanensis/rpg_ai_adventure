@@ -1,7 +1,15 @@
 from __future__ import annotations
 
+from pathlib import Path
+
+import pytest
+
 from backend.core.validators import validate_world
 from backend.models.schemas import WorldContract
+from backend.storage.json_store import JsonStore
+
+
+INVALID_WORLD_FIXTURE_DIR = Path(__file__).resolve().parents[1] / "backend" / "examples" / "invalid_worlds"
 
 
 def test_example_world_contract_is_valid(world):
@@ -79,3 +87,20 @@ def test_validator_quality_warnings_do_not_block_valid_world(world):
     assert "room_crypt has no inspectable content, items, NPCs, or puzzles" in report.warnings
     assert any("has no dialogue lines" in warning for warning in report.warnings)
     assert any("has no hints" in warning for warning in report.warnings)
+
+
+@pytest.mark.parametrize(
+    ("fixture_name", "expected_error"),
+    [
+        ("missing_exit_target.json", "targets missing room room_missing"),
+        ("locked_exit_without_unlock.json", "exit_entry_north is locked but no rule or puzzle can unlock it"),
+        ("unsatisfied_ending_dependency.json", "ending_escape has unsatisfied dependencies"),
+    ],
+)
+def test_invalid_world_fixtures_remain_validator_regressions(fixture_name, expected_error):
+    broken_world = JsonStore().load_world(INVALID_WORLD_FIXTURE_DIR / fixture_name)
+
+    report = validate_world(broken_world)
+
+    assert not report.is_valid
+    assert any(expected_error in error for error in report.errors)

@@ -2,7 +2,7 @@
 
 ## Status
 
-Draft.
+Active initial implementation.
 
 ## Purpose
 
@@ -11,8 +11,8 @@ over gameplay state.
 
 ## Scope
 
-This future slice should create offline visual proposal artifacts for accepted
-worlds. It should cover room, entity, and item visual prompts, plus hotspot
+This slice creates offline visual proposal artifacts for accepted worlds. It
+covers room, exit, entity, item, NPC, and puzzle visual prompts, plus hotspot
 references that point back to stable world IDs.
 
 ## Proposed Design
@@ -27,19 +27,26 @@ Visual generation remains a proposal pipeline:
 - authority: visual proposals cannot create sessions, events, rule effects, or
   new gameplay IDs
 
-The first implementation should store visual prompts and validation reports
-only. Actual image generation can be added later behind the same artifact
-boundary.
+The first implementation stores visual prompts and validation reports only.
+Actual image generation can be added later behind the same artifact boundary.
 
 ## Data Models / Interfaces
 
-The future interface should include:
+Implemented models in `backend.models.generation`:
 
-- visual request metadata: request ID, world ID, seed, style/tone constraints
-- visual targets: target ID, target type, generated prompt, negative prompt
-- hotspot references: stable target IDs for clickable areas
-- validation outcome: errors and warnings
-- provenance: prompt text, model name if used, raw output or asset path
+- `VisualGenerationRequest`: request ID, world ID, seed, style, tone, and
+  constraints
+- `VisualTargetProposal`: target ID, target type, generated prompt, negative
+  prompt, optional model/raw-output/asset metadata, and hotspots
+- `VisualHotspotReference`: clickable hotspot metadata that resolves to a stable
+  world ID
+- `VisualProposalArtifact`: one request plus one or more visual targets
+
+Validation is implemented with `validate_visual_proposal_artifact`. It checks
+that the artifact targets the accepted world and that every visual target and
+hotspot reference resolves to an existing stable world ID with the expected
+kind. `GenerationArtifactStore.write_visual_proposal_artifact` stores reviewable
+visual proposal JSON without creating gameplay saves or events.
 
 ## Testing Plan
 

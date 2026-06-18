@@ -9,6 +9,7 @@ from backend.generation.artifacts import GenerationArtifactStore
 from backend.generation.contract_validators import (
     validate_dialogue_turn_proposal,
     validate_narrative_response,
+    validate_visual_proposal_artifact,
     validate_world_patch_proposal,
 )
 from backend.generation.prompts import build_world_prompt_pack
@@ -17,6 +18,10 @@ from backend.models.generation import (
     GenerationRequest,
     NarrativeResponse,
     PromptContextPlan,
+    VisualGenerationRequest,
+    VisualHotspotReference,
+    VisualProposalArtifact,
+    VisualTargetProposal,
     WorldPatchOperation,
     WorldPatchProposal,
 )
@@ -201,3 +206,96 @@ def test_generation_artifact_store_writes_world_prompt_pack_without_save(tmp_pat
     assert data["prompts"][0]["stage"] == "world_brief"
     assert not (tmp_path / "llm_world_prompt_pack" / "save.json").exists()
     assert not (tmp_path / "llm_world_prompt_pack" / "events.json").exists()
+
+
+def test_visual_proposal_artifact_validates_world_targets(world):
+    artifact = VisualProposalArtifact(
+        artifact_id="visual_room_foyer",
+        request=VisualGenerationRequest(
+            request_id="visual_request_foyer",
+            world_id=world.world_id,
+            seed=123,
+            style="painted gothic point-and-click background",
+            tone=["gothic", "inspectable"],
+        ),
+        targets=[
+            VisualTargetProposal(
+                target_id="room_foyer",
+                target_kind="room",
+                prompt="A readable gothic foyer background with inspectable exits.",
+                negative_prompt="blurred text, hidden doors",
+                hotspots=[
+                    VisualHotspotReference(
+                        hotspot_id="hotspot_elias",
+                        target_id="npc_elias_crow",
+                        target_kind="npc",
+                        label="Elias Crow",
+                    )
+                ],
+            )
+        ],
+    )
+
+    report = validate_visual_proposal_artifact(world, artifact)
+
+    assert report.is_valid, report.errors
+
+
+def test_visual_proposal_artifact_rejects_missing_hotspot_target(world):
+    artifact = VisualProposalArtifact(
+        artifact_id="visual_bad_hotspot",
+        request=VisualGenerationRequest(
+            request_id="visual_request_bad_hotspot",
+            world_id=world.world_id,
+            seed=123,
+            style="painted gothic point-and-click background",
+        ),
+        targets=[
+            VisualTargetProposal(
+                target_id="room_foyer",
+                target_kind="room",
+                prompt="A readable gothic foyer background.",
+                hotspots=[
+                    VisualHotspotReference(
+                        hotspot_id="hotspot_missing",
+                        target_id="item_missing_key",
+                        target_kind="item",
+                        label="Missing key",
+                    )
+                ],
+            )
+        ],
+    )
+
+    report = validate_visual_proposal_artifact(world, artifact)
+
+    assert not report.is_valid
+    assert any("item_missing_key" in error for error in report.errors)
+
+
+def test_generation_artifact_store_writes_visual_artifact_without_save(tmp_path, world):
+    store = GenerationArtifactStore(tmp_path)
+    artifact = VisualProposalArtifact(
+        artifact_id="visual_room_foyer",
+        request=VisualGenerationRequest(
+            request_id="visual_request_foyer",
+            world_id=world.world_id,
+            seed=123,
+            style="painted gothic point-and-click background",
+        ),
+        targets=[
+            VisualTargetProposal(
+                target_id="room_foyer",
+                target_kind="room",
+                prompt="A readable gothic foyer background.",
+            )
+        ],
+    )
+
+    artifact_path = store.write_visual_proposal_artifact("visual_room_foyer", artifact)
+
+    data = json.loads(artifact_path.read_text(encoding="utf-8"))
+    assert data["artifact_id"] == "visual_room_foyer"
+    assert data["targets"][0]["target_id"] == "room_foyer"
+    assert not (tmp_path / "visual_room_foyer" / "save.json").exists()
+    assert not (tmp_path / "visual_room_foyer" / "events.json").exists()

@@ -12,6 +12,7 @@ from backend.models.generation import (
     PromptContextPlan,
     RawModelOutput,
     ValidationOutcome,
+    VisualProposalArtifact,
     WorldGenerationPromptPack,
     WorldPatchProposal,
 )
@@ -69,6 +70,9 @@ class GenerationArtifactStore:
 
     def write_world_generation_prompt_pack(self, artifact_id: str, prompt_pack: WorldGenerationPromptPack) -> Path:
         return self._write_model_artifact(artifact_id, "world_generation_prompt_pack.json", prompt_pack)
+
+    def write_visual_proposal_artifact(self, artifact_id: str, artifact: VisualProposalArtifact) -> Path:
+        return self._write_model_artifact(artifact_id, "visual_proposal_artifact.json", artifact)
 
     def _write_model_artifact(self, artifact_id: str, filename: str, model: StrictModel) -> Path:
         path = self.attempt_dir(artifact_id) / filename

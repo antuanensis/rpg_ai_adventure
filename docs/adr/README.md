@@ -12,6 +12,7 @@ Accepted canonical ADRs:
 
 - `0003-offline-visual-proposal-artifacts.md`
 - `0004-layered-llm-output-proposals.md`
+- `0005-sqlite-provenance-store.md`
 
 Use `adr_template.md` for new decisions. If a decision supersedes an older ADR,
 mark the older ADR clearly rather than deleting it.

@@ -23,6 +23,9 @@ The pipeline supports:
 - prompt construction from deterministic constraints
 - staged prompt-pack construction for brief, map, cast/object, puzzle/quest,
   rule/ending, and final assembly outputs
+- deterministic assembly of accepted staged JSON into a raw `WorldContract`
+  proposal
+- repair-prompt planning from rejected attempt artifacts
 - raw model output capture
 - JSON parsing into `WorldContract`
 - deterministic world validation
@@ -109,6 +112,26 @@ Run the stage prompts in order with a local or hosted model. The final assembly
 stage should emit a bare `WorldContract` object. Save that JSON to a local file,
 then validate it through `tools/generate_world.py --raw-output-file`.
 
+If model-authored final assembly copies examples, drops accepted arrays, or
+duplicates data, assemble the accepted stage files deterministically instead:
+
+```bash
+.venv/bin/python tools/assemble_staged_world.py \
+  --stage-dir generated/request_staged_llama3_001_retry_outputs \
+  --output scratch/request_staged_llama3_001_assembled.json
+
+.venv/bin/python tools/generate_world.py \
+  --request-id request_staged_llama3_001_assembled \
+  --seed 123 \
+  --tone gothic \
+  --tone inspectable \
+  --room-count 6 \
+  --raw-output-file scratch/request_staged_llama3_001_assembled.json
+```
+
+The deterministic assembler performs only shallow stage-key checks. Pydantic
+parsing and `validate_world` remain the acceptance boundary.
+
 For Ollama, prefer the JSON-mode prompt helper over `ollama run` so CLI progress
 text or conversational prefixes do not contaminate stdout:
 
@@ -125,6 +148,19 @@ Review stored attempts:
 ```bash
 .venv/bin/python tools/review_generation_attempts.py generated
 ```
+
+Create a focused repair prompt from a rejected parsed attempt:
+
+```bash
+.venv/bin/python tools/plan_world_repair.py \
+  --attempt-dir generated/attempt_request_staged_llama3_001_retry_assembly \
+  --output scratch/request_staged_llama3_001_retry_repair_prompt.txt
+```
+
+Feed the repair prompt to a local or hosted model, save the repaired JSON as a
+bare complete `WorldContract`, and validate it again with
+`tools/generate_world.py --raw-output-file`. The repair prompt is advisory only;
+it does not mutate or accept the proposal.
 
 ## Definition of Done
 

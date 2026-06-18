@@ -3,14 +3,34 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
+from backend.generation.artifacts import GenerationArtifactStore
+from backend.generation.pipeline import WorldGenerationPipeline
 from backend.generation.prompts import build_world_prompt_pack
+from backend.generation.repair_prompts import WorldRepairPromptError, build_world_repair_prompt
 from backend.models.generation import (
     WORLD_GENERATION_STAGE_ORDER,
     GenerationRequest,
+    RawModelOutput,
     WorldGenerationPromptPack,
     WorldGenerationStagePrompt,
 )
 from backend.models.schemas import WorldContract
+
+
+class FakeAdapter:
+    model_name = "fake_model"
+
+    def __init__(self, text: str) -> None:
+        self.text = text
+
+    def generate_world(self, request: GenerationRequest) -> RawModelOutput:
+        return RawModelOutput(
+            model_name=self.model_name,
+            prompt=request.prompt,
+            text=self.text,
+            parameters={"temperature": 0},
+            seed=request.seed,
+        )
 
 
 def _request() -> GenerationRequest:
@@ -97,6 +117,35 @@ def test_stage_prompt_rejects_empty_expected_format():
             prompt="Create JSON.",
             expected_format={},
         )
+
+
+def test_world_repair_prompt_summarizes_rejected_validation_errors(tmp_path, world):
+    data = world.model_dump(mode="json")
+    data["quests"][0]["required_events"].append("ITEM_ACQUIRED:item_missing_relic")
+    attempt = WorldGenerationPipeline(
+        FakeAdapter(WorldContract.model_validate(data).model_dump_json()),
+        GenerationArtifactStore(tmp_path),
+    ).run(_request())
+
+    prompt = build_world_repair_prompt(attempt)
+
+    assert "Output exactly one complete corrected WorldContract JSON object" in prompt
+    assert "Prefer minimal structural repairs" in prompt
+    assert "ITEM_ACQUIRED:item_missing_relic" in prompt
+    assert '"world_id": "world_gothic_manor"' in prompt
+    assert "reachable_rooms:" in prompt
+    assert "event logs" in prompt
+    assert "worldContract" in prompt
+
+
+def test_world_repair_prompt_rejects_accepted_attempt(tmp_path, world):
+    attempt = WorldGenerationPipeline(
+        FakeAdapter(world.model_dump_json()),
+        GenerationArtifactStore(tmp_path),
+    ).run(_request())
+
+    with pytest.raises(WorldRepairPromptError, match="already accepted"):
+        build_world_repair_prompt(attempt)
 
 
 def _string_values(value):

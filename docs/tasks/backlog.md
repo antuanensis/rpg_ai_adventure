@@ -2,15 +2,8 @@
 
 ## Near-Term
 
-- [ ] Add another deterministic example world or a smaller invalid-world fixture
-  set for validator regression tests.
-- [ ] Add compact schema/example prompt guidance or a proposal-repair pass for
-  local Ollama world generation.
-- [ ] Add SQLite-backed provenance for prompts, model outputs, proposal status,
-  accepted narrative records, and event links before runtime generation.
-- [ ] Build acceptance tooling for `WorldPatchProposal` records.
-- [ ] Implement visual proposal artifact models and validation from
-  `docs/specs/visual_proposal_contract.md`.
+- [ ] None currently. Reassess after reviewing the SQLite provenance slice and
+  the next generated-world repair trial.
 
 ## Later
 

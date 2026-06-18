@@ -7,13 +7,12 @@ before adding runtime AI or graphical clients. The staged local-model trial
 showed that model-authored final assembly is unreliable even after prompt
 tightening: one retry reached deterministic world validation, while the
 preserve-prior rerun duplicated example ending data and failed parsing. The next
-safe step is deterministic assembly of already accepted stage JSON.
+safe step is to use deterministic assembly for staged outputs and let existing
+validation report remaining world-design issues.
 
 ## In Progress
 
-- [ ] Add a small deterministic staged-output assembler that combines accepted
-  `world_brief`, `map`, `cast_and_objects`, `puzzles_and_quests`, and
-  `rules_and_endings` JSON into one raw `WorldContract` proposal.
+- [ ] None.
 
 ## Blocked
 
@@ -21,7 +20,18 @@ safe step is deterministic assembly of already accepted stage JSON.
 
 ## Next Safe Task
 
-Create a minimal assembly tool or backend helper that reads the five staged JSON
-files, maps brief metadata plus stage arrays into the `WorldContract` shape, and
-then validates the assembled raw proposal through `tools/generate_world.py
---raw-output-file`. Keep it model-agnostic and dependency-free.
+Use `tools/assemble_staged_world.py` on future accepted stage outputs, validate
+the assembled proposal through `tools/generate_world.py --raw-output-file`, and
+use `tools/plan_world_repair.py` to create a focused repair prompt from rejected
+attempt artifacts when deterministic validation reports content errors. The
+current retry output still fails validation because generated rooms and event
+dependencies are unreachable.
+
+For runtime proposal groundwork, use `tools/review_world_patch.py` to validate
+`WorldPatchProposal` JSON against an accepted world and optional event history.
+Do not turn accepted patch proposals into gameplay events until persistence and
+runtime authority rules are explicitly designed.
+
+Before starting a new subsystem, review the current uncommitted hardening stack
+and decide whether to run another staged generation repair trial, add reporting
+for SQLite provenance records, or draft a new implementation-ready task.

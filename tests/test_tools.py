@@ -6,10 +6,13 @@ import urllib.request
 from pathlib import Path
 
 from backend.storage.json_store import JsonStore
+from tools.assemble_staged_world import main as assemble_staged_main
 from tools.generate_world import main as generate_main
 from tools.plan_world_generation import main as plan_generation_main
+from tools.plan_world_repair import main as plan_repair_main
 from tools.playthrough_world import main as playthrough_main
 from tools.run_ollama_prompt import main as run_ollama_prompt_main
+from tools.review_world_patch import main as review_world_patch_main
 from tools.validate_world import main as validate_main
 
 
@@ -147,6 +150,161 @@ def test_plan_world_generation_tool_writes_prompt_pack_and_stage_files(tmp_path,
     ]
     assert (prompt_dir / "01_world_brief.txt").exists()
     assert (prompt_dir / "06_assembly.txt").exists()
+
+
+def test_assemble_staged_world_tool_writes_raw_world_contract(tmp_path, capsys, world):
+    world_data = world.model_dump(mode="json")
+    stage_dir = tmp_path / "stage_outputs"
+    output_path = tmp_path / "assembled_world.json"
+    stage_dir.mkdir()
+    (stage_dir / "01_world_brief.json").write_text(
+        json.dumps(
+            {
+                "world_id": world_data["world_id"],
+                "title": world_data["title"],
+                "genre": world_data["genre"],
+                "tone": world_data["tone"],
+                "rules": world_data["rules"],
+                "forbidden_content": world_data["forbidden_content"],
+            }
+        ),
+        encoding="utf-8",
+    )
+    (stage_dir / "02_map.json").write_text(
+        json.dumps({"starting_room_id": world_data["starting_room_id"], "rooms": world_data["rooms"]}),
+        encoding="utf-8",
+    )
+    (stage_dir / "03_cast_and_objects.json").write_text(
+        json.dumps({"entities": world_data["entities"], "items": world_data["items"], "npcs": world_data["npcs"]}),
+        encoding="utf-8",
+    )
+    (stage_dir / "04_puzzles_and_quests.json").write_text(
+        json.dumps({"puzzles": world_data["puzzles"], "quests": world_data["quests"]}),
+        encoding="utf-8",
+    )
+    (stage_dir / "05_rules_and_endings.json").write_text(
+        json.dumps({"interaction_rules": world_data["interaction_rules"], "endings": world_data["endings"]}),
+        encoding="utf-8",
+    )
+
+    exit_code = assemble_staged_main(["--stage-dir", str(stage_dir), "--output", str(output_path)])
+
+    output = capsys.readouterr().out
+    assembled = json.loads(output_path.read_text(encoding="utf-8"))
+    assert exit_code == 0
+    assert "Assembled WorldContract proposal:" in output
+    assert "tools/generate_world.py --raw-output-file" in output
+    assert assembled["world_id"] == world.world_id
+    assert assembled["rooms"] == world_data["rooms"]
+    assert "events" not in assembled
+
+
+def test_plan_world_repair_tool_writes_repair_prompt(tmp_path, capsys, world):
+    data = world.model_dump(mode="json")
+    data["quests"][0]["required_events"].append("ITEM_ACQUIRED:item_missing_relic")
+    raw_path = tmp_path / "raw_world.json"
+    output_path = tmp_path / "repair_prompt.txt"
+    raw_path.write_text(json.dumps(data), encoding="utf-8")
+    generate_exit_code = generate_main(
+        [
+            "--request-id",
+            "request_needs_repair",
+            "--seed",
+            "123",
+            "--output-root",
+            str(tmp_path),
+            "--raw-output-file",
+            str(raw_path),
+        ]
+    )
+    assert generate_exit_code == 1
+
+    exit_code = plan_repair_main(
+        [
+            "--attempt-dir",
+            str(tmp_path / "attempt_request_needs_repair"),
+            "--output",
+            str(output_path),
+        ]
+    )
+
+    output = capsys.readouterr().out
+    prompt = output_path.read_text(encoding="utf-8")
+    assert exit_code == 0
+    assert "Repair prompt:" in output
+    assert "ITEM_ACQUIRED:item_missing_relic" in prompt
+    assert "Output exactly one complete corrected WorldContract JSON object" in prompt
+
+
+def test_review_world_patch_tool_accepts_valid_patch(tmp_path, capsys, world):
+    world_path = tmp_path / "world.json"
+    proposal_path = tmp_path / "patch.json"
+    report_path = tmp_path / "patch_report.json"
+    JsonStore().save_world(world_path, world)
+    proposal_path.write_text(
+        json.dumps(
+            {
+                "proposal_id": "proposal_elias_attitude",
+                "world_id": world.world_id,
+                "source_layer": "dialogue",
+                "reason": "Elias reacts to the restored bell.",
+                "required_event_specs": [],
+                "operations": [
+                    {
+                        "operation_type": "set_npc_attitude",
+                        "anchor_id": "npc_elias_crow",
+                        "target_kind": "npc",
+                        "payload": {"attitude": "guarded"},
+                        "proposed_event_type": "NPC_STATE_CHANGED",
+                        "proposed_event_target_id": "npc_elias_crow",
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    exit_code = review_world_patch_main([str(world_path), str(proposal_path), "--output", str(report_path)])
+
+    output = capsys.readouterr().out
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    assert exit_code == 0
+    assert "WorldPatchProposal: ACCEPTED" in output
+    assert report["accepted"] is True
+    assert report["status"] == "accepted"
+    assert not (tmp_path / "save.json").exists()
+    assert not (tmp_path / "events.json").exists()
+
+
+def test_review_world_patch_tool_rejects_invalid_patch(tmp_path, capsys, world):
+    world_path = tmp_path / "world.json"
+    proposal_path = tmp_path / "patch.json"
+    JsonStore().save_world(world_path, world)
+    proposal_path.write_text(
+        json.dumps(
+            {
+                "proposal_id": "proposal_bad_patch",
+                "world_id": world.world_id,
+                "reason": "Bad patch.",
+                "operations": [
+                    {
+                        "operation_type": "add_room_detail",
+                        "anchor_id": "room_missing",
+                        "target_kind": "room",
+                        "payload": {"description": "A false detail."},
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    exit_code = review_world_patch_main([str(world_path), str(proposal_path)])
+
+    output = capsys.readouterr().out
+    assert exit_code == 1
+    assert "WorldPatchProposal: REJECTED" in output
+    assert "room_missing" in output
 
 
 def test_run_ollama_prompt_tool_requests_json_mode_and_writes_clean_json(tmp_path, capsys, monkeypatch):
